@@ -1,85 +1,41 @@
-﻿Windows Registry Editor Version 5.00
-
-
+Windows Registry Editor Version 5.00
 
 [HKEY_CLASSES_ROOT\exefile\shell\Firewall]
-
 @=""
-
 "MUIVerb"="Windows Defender Firewall"
-
 "icon"="%SYSTEMROOT%\\system32\\FirewallControlPanel.dll,0"
-
 "subcommands"=""
-
-
 
 [HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell]
 
-@=""
-
-
-
-
-
 [HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockInbound]
-
 @=""
-
 "MUIVerb"="Block Inbound"
-
 "icon"="%SYSTEMROOT%\\system32\\FirewallControlPanel.dll,1"
-
-
 
 [HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockInbound\command]
-
-@="powershell -Executionpolicy ByPass -WindowStyle Hidden -NoLogo -Command \"start powershell -Verb runas -ArgumentList \\\"-NoLogo -WindowStyle Hidden -command `\\\"New-NetFirewallRule -DisplayName ([System.IO.Path]::GetFilenameWithoutExtension('%1')) -Name '%1 IN' -Enabled True -Direction inbound -Action Block -Program '%1'`\\\"\\\"\""
-
-
-
+@="cmd /d /c \"set \"_FW_PATH=%1\" && powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"$prog = $env:_FW_PATH; if (-not $prog -or -not (Test-Path -LiteralPath $prog)) { exit 1 }; $safeName = 'BlockExe_' + ([IO.Path]::GetFileNameWithoutExtension($prog) -replace '[^a-zA-Z0-9]', '_') + '_IN'; $escapedProg = $prog -replace \\\"'\\\", \\\"''\\\"; $cmd = \\\"New-NetFirewallRule -DisplayName '$safeName' -Name '$safeName' -Enabled True -Direction Inbound -Action Block -Program '$escapedProg' -ErrorAction Stop\\\"; $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)); Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -WindowStyle Hidden -EncodedCommand', $b64\"\""
 
 [HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockOutbound]
-
 @=""
-
 "MUIVerb"="Block Outbound"
-
 "icon"="%SYSTEMROOT%\\system32\\FirewallControlPanel.dll,1"
-
-
 
 [HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockOutbound\command]
+@="cmd /d /c \"set \"_FW_PATH=%1\" && powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"$prog = $env:_FW_PATH; if (-not $prog -or -not (Test-Path -LiteralPath $prog)) { exit 1 }; $safeName = 'BlockExe_' + ([IO.Path]::GetFileNameWithoutExtension($prog) -replace '[^a-zA-Z0-9]', '_') + '_OUT'; $escapedProg = $prog -replace \\\"'\\\", \\\"''\\\"; $cmd = \\\"New-NetFirewallRule -DisplayName '$safeName' -Name '$safeName' -Enabled True -Direction Outbound -Action Block -Program '$escapedProg' -ErrorAction Stop\\\"; $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)); Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -WindowStyle Hidden -EncodedCommand', $b64\"\""
 
-@="powershell -Executionpolicy ByPass -WindowStyle Hidden -NoLogo -Command \"start powershell -Verb runas -ArgumentList \\\"-NoLogo -WindowStyle Hidden -command `\\\"New-NetFirewallRule -DisplayName ([System.IO.Path]::GetFilenameWithoutExtension('%1')) -Name '%1' -Enabled True -Direction Outbound -Action Block -Program '%1'`\\\"\\\"\""
-
-
-[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockIn&Out]
-
+[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockInOut]
 @=""
-
 "MUIVerb"="Block In-Out"
-
 "icon"="%SYSTEMROOT%\\system32\\FirewallControlPanel.dll,1"
 
+[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockInOut\command]
+@="cmd /d /c \"set \"_FW_PATH=%1\" && powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"$prog = $env:_FW_PATH; if (-not $prog -or -not (Test-Path -LiteralPath $prog)) { exit 1 }; $base = 'BlockExe_' + ([IO.Path]::GetFileNameWithoutExtension($prog) -replace '[^a-zA-Z0-9]', '_'); $escapedProg = $prog -replace \\\"'\\\", \\\"''\\\"; $cmd = \\\"New-NetFirewallRule -DisplayName '${base}_IN' -Name '${base}_IN' -Enabled True -Direction Inbound -Action Block -Program '$escapedProg'; New-NetFirewallRule -DisplayName '${base}_OUT' -Name '${base}_OUT' -Enabled True -Direction Outbound -Action Block -Program '$escapedProg'\\\"; $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)); Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -WindowStyle Hidden -EncodedCommand', $b64\"\""
 
-
-[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\BlockIn&Out\command]
-
-@="powershell -Executionpolicy ByPass -WindowStyle Hidden -NoLogo -Command \"start powershell -Verb runas -ArgumentList \\\"-NoLogo -WindowStyle Hidden -command `\\\"New-NetFirewallRule -DisplayName ([System.IO.Path]::GetFilenameWithoutExtension('%1')) -Name '%1 OUT' -Enabled True -Direction inbound -Action Block -Program '%1';New-NetFirewallRule -DisplayName ([System.IO.Path]::GetFilenameWithoutExtension('%1')) -Name '%1 IN' -Enabled True -Direction outbound -Action Block -Program '%1'`\\\"\\\"\""
-
-
-
-[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\Remove]
-
+[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\RemoveRules]
 @=""
-
 "MUIVerb"="Remove Rules"
-
 "icon"="%SYSTEMROOT%\\System32\\SHELL32.dll,295"
 
-
-
-[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\Remove\command]
-
-@="powershell -Executionpolicy ByPass -WindowStyle Hidden -NoLogo -Command \"start powershell -Verb runas -ArgumentList \\\"-NoLogo -WindowStyle Hidden -command `\\\"Remove-NetFirewallRule -Name '%1 OUT';Remove-NetFirewallRule -Name '%1 IN'`\\\"\\\"\""
+[HKEY_CLASSES_ROOT\exefile\shell\Firewall\shell\RemoveRules\command]
+@="cmd /d /c \"set \"_FW_PATH=%1\" && powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"$prog = $env:_FW_PATH; if (-not $prog) { exit 1 }; $base = 'BlockExe_' + ([IO.Path]::GetFileNameWithoutExtension($prog) -replace '[^a-zA-Z0-9]', '_'); $cmd = \\\"Remove-NetFirewallRule -Name '${base}_IN' -ErrorAction SilentlyContinue; Remove-NetFirewallRule -Name '${base}_OUT' -ErrorAction SilentlyContinue\\\"; $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)); Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -WindowStyle Hidden -EncodedCommand', $b64\"\""
